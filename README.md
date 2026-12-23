@@ -85,7 +85,7 @@ To start, choose **Turn on suggestions** beside a clip. An 85 MB model downloads
 | **Session Summary**   | See what went where, then review the clips you skipped.              |
 | **Suggestions**       | On-device analysis, bulk sorting and search by content.              |
 | **Light and Dark**    | Follows your system, or choose one.                                  |
-| **Cross-Platform**    | macOS, Windows and Linux.                                            |
+| **Cross-Platform**    | macOS and Windows. Linux can sort clips but not play them yet.       |
 | **Languages**         | English, French and Arabic.                                          |
 
 | Light theme                                                                | Session summary                                                                       |

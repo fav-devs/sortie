@@ -39,12 +39,13 @@ pub fn run() {
     }
 
     // Window state plugin - saves/restores window position and size
-    // Note: Only applies to windows listed in capabilities (main window only, not quick-pane)
+    // The quick pane is left out because restoring its state would show it at launch
     #[cfg(desktop)]
     {
         app_builder = app_builder.plugin(
             tauri_plugin_window_state::Builder::new()
                 .with_state_flags(tauri_plugin_window_state::StateFlags::all())
+                .with_denylist(&["quick-pane"])
                 .build(),
         );
     }

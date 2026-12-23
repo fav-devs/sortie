@@ -9,7 +9,16 @@ The release system provides:
 - Automated GitHub Actions workflow for building releases
 - Version management script for updating all version files
 - Auto-updater for seamless user updates
-- Cross-platform builds (macOS, Windows, Linux)
+- Builds for macOS and Windows
+
+## Current State
+
+Releases are built without an updater key or a developer certificate:
+
+- Auto-update is off. `createUpdaterArtifacts` and the workflow's `uploadUpdaterJson` are `false`, and `pubkey` is a placeholder. To turn it on, follow the setup below, set both to `true`, and pass the two secrets to the build step as `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
+- macOS and Windows warn people the first time they open the app.
+
+Installed copies without the real `pubkey` cannot update themselves, so people have to download the first version that has it.
 
 ## Initial Setup
 
@@ -84,7 +93,7 @@ npm run check:all
 git add .
 git commit -m "chore: release v1.0.0"
 git tag v1.0.0
-git push origin main --tags
+git push origin master --tags
 ```
 
 ## Version Strategy
@@ -158,10 +167,10 @@ Users can manually check via:
 
 Each release creates:
 
-- **macOS**: `.dmg` installer
-- **Windows**: `.msi` installer (when configured)
-- **Linux**: `.deb` and `.AppImage` (when configured)
-- **Auto-updater**: `latest.json` manifest and `.sig` signature files
+- **macOS**: `.dmg` for Apple silicon and Intel
+- **Windows**: `.msi` installer
+- **Linux**: not built, because [WebKitGTK cannot play video over the asset protocol](https://github.com/tauri-apps/tauri/issues/3725)
+- **Auto-updater**: `latest.json` manifest and `.sig` signature files (when turned on)
 
 ## Security
 
