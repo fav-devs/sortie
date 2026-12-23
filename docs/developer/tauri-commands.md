@@ -221,20 +221,22 @@ vi.mock('@/lib/tauri-bindings', () => ({
 
 ## Available Commands
 
-| Command                   | Parameters                                  | Returns                           | Description         |
-| ------------------------- | ------------------------------------------- | --------------------------------- | ------------------- |
-| `greet`                   | `name: string`                              | `string`                          | Simple greeting     |
-| `loadPreferences`         | none                                        | `Result<AppPreferences, string>`  | Load preferences    |
-| `savePreferences`         | `preferences: AppPreferences`               | `Result<null, string>`            | Save preferences    |
-| `sendNativeNotification`  | `title: string, body: string \| null`       | `Result<null, string>`            | System notification |
-| `saveEmergencyData`       | `filename: string, data: JsonValue`         | `Result<null, string>`            | Save recovery data  |
-| `loadEmergencyData`       | `filename: string`                          | `Result<JsonValue, string>`       | Load recovery data  |
-| `cleanupOldRecoveryFiles` | none                                        | `Result<number, string>`          | Cleanup old files   |
-| `loadVideos`              | `path: string`                              | `Result<VideoClip[], string>`     | Load video clips    |
-| `loadOrganizerConfig`     | none                                        | `Result<OrganizerConfig, string>` | Load swipe settings |
-| `saveOrganizerConfig`     | `config: OrganizerConfig`                   | `Result<null, string>`            | Save swipe settings |
-| `processClip`             | `clip: VideoClip, action: SwipeAction`      | `Result<string, string>`          | Process clip action |
-| `undoAction`              | `currentPath: string, originalPath: string` | `Result<null, string>`            | Undo last action    |
+| Command                   | Parameters                                  | Returns                           | Description                                      |
+| ------------------------- | ------------------------------------------- | --------------------------------- | ------------------------------------------------ |
+| `greet`                   | `name: string`                              | `string`                          | Simple greeting                                  |
+| `loadPreferences`         | none                                        | `Result<AppPreferences, string>`  | Load preferences                                 |
+| `savePreferences`         | `preferences: AppPreferences`               | `Result<null, string>`            | Save preferences                                 |
+| `sendNativeNotification`  | `title: string, body: string \| null`       | `Result<null, string>`            | System notification                              |
+| `saveEmergencyData`       | `filename: string, data: JsonValue`         | `Result<null, string>`            | Save recovery data                               |
+| `loadEmergencyData`       | `filename: string`                          | `Result<JsonValue, string>`       | Load recovery data                               |
+| `cleanupOldRecoveryFiles` | none                                        | `Result<number, string>`          | Cleanup old files                                |
+| `loadVideos`              | `path: string`                              | `Result<VideoClip[], string>`     | Load video clips                                 |
+| `loadOrganizerConfig`     | none                                        | `Result<OrganizerConfig, string>` | Load swipe actions and recent folders            |
+| `saveOrganizerConfig`     | `config: OrganizerConfig`                   | `Result<null, string>`            | Save swipe actions and recent folders            |
+| `processClip`             | `clip: VideoClip, action: SwipeAction`      | `Result<string, string>`          | Move, trash or skip a clip. Returns its new path |
+| `undoAction`              | `currentPath: string, originalPath: string` | `Result<null, string>`            | Move a clip back                                 |
+
+Do not call `processClip` or `undoAction` from a component. Use `sortCurrentClip()` and `undoDecision()` in `src/lib/organizer/session.ts`, which allow one file operation at a time and only change the queue once the file has moved.
 
 ## Dependencies
 

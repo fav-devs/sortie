@@ -13,6 +13,10 @@ import { Toaster } from 'sonner'
 import { useTheme } from '@/hooks/use-theme'
 import { useUIStore } from '@/store/ui-store'
 import { useMainWindowEventListeners } from '@/hooks/useMainWindowEventListeners'
+import { useIsMacOS } from '@/hooks/use-platform'
+import { SessionBar } from '@/components/organizer/SessionBar'
+import { FolderDropOverlay } from '@/components/organizer/FolderDropOverlay'
+import { useOrganizerStore } from '@/store/organizer-store'
 import { cn } from '@/lib/utils'
 
 /**
@@ -21,8 +25,8 @@ import { cn } from '@/lib/utils'
  * Sidebar defaults + main default must equal 100.
  */
 const LAYOUT = {
-  leftSidebar: { default: 20, min: 15, max: 40 },
-  rightSidebar: { default: 20, min: 15, max: 40 },
+  leftSidebar: { default: 19, min: 15, max: 40 },
+  rightSidebar: { default: 19, min: 15, max: 40 },
   main: { min: 30 },
 } as const
 
@@ -32,50 +36,63 @@ const MAIN_CONTENT_DEFAULT =
 
 export function MainWindow() {
   const { theme } = useTheme()
-  const leftSidebarVisible = useUIStore(state => state.leftSidebarVisible)
-  const rightSidebarVisible = useUIStore(state => state.rightSidebarVisible)
+  const isMacOS = useIsMacOS()
+  // The sidebars describe a session, so they only appear once there is one.
+  const hasSession = useOrganizerStore(state => state.sourceDir !== null)
+  const hasQueue = useOrganizerStore(state => state.clips.length > 0)
+  const leftSidebarVisible =
+    useUIStore(state => state.leftSidebarVisible) && hasQueue
+  const rightSidebarVisible =
+    useUIStore(state => state.rightSidebarVisible) && hasSession
 
   // Set up global event listeners (keyboard shortcuts, etc.)
   useMainWindowEventListeners()
 
   return (
-    <div className="flex h-screen w-full flex-col overflow-hidden bg-[#141414]">
+    <div
+      className={cn(
+        'flex h-screen w-full flex-col overflow-hidden bg-background',
+        // The macOS window has no native frame, so the content draws its corners.
+        isMacOS && 'rounded-xl'
+      )}
+    >
       <TitleBar />
+      {hasSession && <SessionBar />}
 
-      <div className="flex flex-1 overflow-hidden p-3 gap-3">
+      <div className="min-h-0 flex-1">
         <ResizablePanelGroup direction="horizontal">
           <ResizablePanel
             defaultSize={LAYOUT.leftSidebar.default}
             minSize={LAYOUT.leftSidebar.min}
             maxSize={LAYOUT.leftSidebar.max}
-            className={cn(!leftSidebarVisible && 'hidden', 'pr-1.5')}
+            className={cn(!leftSidebarVisible && 'hidden')}
           >
-            <LeftSideBar />
+            {hasQueue && <LeftSideBar />}
           </ResizablePanel>
 
-          <ResizableHandle className={cn(!leftSidebarVisible && 'hidden', 'w-1 bg-transparent')} />
+          <ResizableHandle className={cn(!leftSidebarVisible && 'hidden')} />
 
           <ResizablePanel
             defaultSize={MAIN_CONTENT_DEFAULT}
             minSize={LAYOUT.main.min}
-            className="px-1.5"
           >
             <MainWindowContent />
           </ResizablePanel>
 
-          <ResizableHandle className={cn(!rightSidebarVisible && 'hidden', 'w-1 bg-transparent')} />
+          <ResizableHandle className={cn(!rightSidebarVisible && 'hidden')} />
 
           <ResizablePanel
             defaultSize={LAYOUT.rightSidebar.default}
             minSize={LAYOUT.rightSidebar.min}
             maxSize={LAYOUT.rightSidebar.max}
-            className={cn(!rightSidebarVisible && 'hidden', 'pl-1.5')}
+            className={cn(!rightSidebarVisible && 'hidden')}
           >
-            <RightSideBar />
+            {hasSession && <RightSideBar />}
           </ResizablePanel>
         </ResizablePanelGroup>
       </div>
 
+      <FolderDropOverlay />
       {/* Global UI Components (hidden until triggered) */}
       <CommandPalette />
       <PreferencesDialog />
@@ -88,7 +105,7 @@ export function MainWindow() {
         toastOptions={{
           classNames: {
             toast:
-              'group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg',
+              'group toast group-[.toaster]:bg-popover group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg',
             description: 'group-[.toast]:text-muted-foreground',
             actionButton:
               'group-[.toast]:bg-primary group-[.toast]:text-primary-foreground',

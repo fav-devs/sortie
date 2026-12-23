@@ -1,7 +1,9 @@
 use tauri_specta::{collect_commands, Builder};
 
 pub fn generate_bindings() -> Builder<tauri::Wry> {
-    use crate::commands::{notifications, organizer, preferences, quick_pane, recovery};
+    use crate::commands::{
+        decision, library, notifications, organizer, preferences, quick_pane, recovery,
+    };
 
     Builder::<tauri::Wry>::new().commands(collect_commands![
         preferences::greet,
@@ -21,6 +23,10 @@ pub fn generate_bindings() -> Builder<tauri::Wry> {
         organizer::save_organizer_config,
         organizer::process_clip,
         organizer::undo_action,
+        library::load_clip_library,
+        library::save_clip_library,
+        decision::check_decision_model,
+        decision::choose_folder,
     ])
 }
 

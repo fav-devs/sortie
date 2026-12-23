@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Settings, Palette, Zap } from 'lucide-react'
+import { Settings, Palette, ScanEye } from 'lucide-react'
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -28,9 +28,9 @@ import {
 import { useUIStore } from '@/store/ui-store'
 import { GeneralPane } from './panes/GeneralPane'
 import { AppearancePane } from './panes/AppearancePane'
-import { AdvancedPane } from './panes/AdvancedPane'
+import { SuggestionsPane } from './panes/SuggestionsPane'
 
-type PreferencePane = 'general' | 'appearance' | 'advanced'
+type PreferencePane = 'general' | 'appearance' | 'suggestions'
 
 const navigationItems = [
   {
@@ -44,9 +44,9 @@ const navigationItems = [
     icon: Palette,
   },
   {
-    id: 'advanced' as const,
-    labelKey: 'preferences.advanced',
-    icon: Zap,
+    id: 'suggestions' as const,
+    labelKey: 'preferences.suggestions',
+    icon: ScanEye,
   },
 ] as const
 
@@ -62,7 +62,7 @@ export function PreferencesDialog() {
 
   return (
     <Dialog open={preferencesOpen} onOpenChange={setPreferencesOpen}>
-      <DialogContent className="overflow-hidden p-0 md:max-h-[600px] md:max-w-[900px] lg:max-w-[1000px] font-sans rounded-xl">
+      <DialogContent className="overflow-hidden p-0 md:max-h-[600px] md:max-w-[760px] font-sans rounded-xl">
         <DialogTitle className="sr-only">{t('preferences.title')}</DialogTitle>
         <DialogDescription className="sr-only">
           {t('preferences.description')}
@@ -120,7 +120,7 @@ export function PreferencesDialog() {
             <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4 pt-0 max-h-[calc(600px-4rem)]">
               {activePane === 'general' && <GeneralPane />}
               {activePane === 'appearance' && <AppearancePane />}
-              {activePane === 'advanced' && <AdvancedPane />}
+              {activePane === 'suggestions' && <SuggestionsPane />}
             </div>
           </main>
         </SidebarProvider>

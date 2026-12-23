@@ -8,6 +8,7 @@ export const notificationCommands: AppCommand[] = [
     descriptionKey: 'commands.testToast.description',
     group: 'debug',
     keywords: ['test', 'toast', 'notification', 'debug'],
+    isAvailable: () => import.meta.env.DEV,
     async execute() {
       await notifications.success('Test Toast', 'This is a test notification')
     },

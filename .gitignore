@@ -25,3 +25,7 @@ jscpd-report
 *.njsproj
 *.sln
 *.sw?
+
+# Taste skill (120 MB). Restore with: npx skills add Leonxlnx/taste-skill
+.claude/skills/design-taste-frontend/
+.claude/skills/taste-copywriting/

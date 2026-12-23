@@ -8,7 +8,7 @@ describe('App', () => {
   it('renders main window layout', () => {
     render(<App />)
     expect(
-      screen.getByRole('heading', { name: /no folder selected/i })
+      screen.getByRole('heading', { name: /sort your footage/i })
     ).toBeInTheDocument()
   })
 

@@ -11,8 +11,8 @@ export function MainWindowContent({
   className,
 }: MainWindowContentProps) {
   return (
-    <div className={cn('flex h-full flex-col rounded-2xl border shadow-sm overflow-hidden bg-background', className)}>
+    <main className={cn('h-full overflow-hidden', className)}>
       {children || <OrganizerView />}
-    </div>
+    </main>
   )
 }

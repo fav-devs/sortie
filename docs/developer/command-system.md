@@ -222,6 +222,7 @@ Organize commands into logical groups (used in command palette headings):
 - **navigation**: Sidebar toggles, view switching
 - **settings**: Preferences, configuration
 - **notifications**: Notification actions
+- **organizer**: Open a folder, undo, review skipped clips, swipe actions
 - **window**: Window management (minimize, close, etc.)
 
 Group labels are translated via `commands.group.{groupName}` keys.

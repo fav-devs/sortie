@@ -1,146 +1,85 @@
-import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { SwipeDirection } from '@/lib/organizer/config'
+import { destinationLabel, toneStyle } from '@/lib/organizer/destinations'
 import type { SwipeConfig } from '@/lib/tauri-bindings'
+import type { OrganizerGestures } from '@/hooks/useOrganizerGestures'
 import { cn } from '@/lib/utils'
-import {
-  useOrganizerGestures,
-  type GestureOffset,
-  type SwipeDirection,
-} from '@/hooks/useOrganizerGestures'
 
 interface SwipeCardProps {
   children: React.ReactNode
-  swipeConfig: SwipeConfig
-  onSwipe: (direction: SwipeDirection) => Promise<void> | void
-  disabled?: boolean
+  swipe: SwipeConfig
+  gestures: OrganizerGestures
+  /** Direction the card is flying out in, once a decision is made. */
+  leaving: SwipeDirection | null
 }
 
-export function actionLabel(action: SwipeConfig['up']): string {
-  if (action.type === 'Move') return action.target
-  return action.type
+const EXIT_TRANSFORM: Record<SwipeDirection, string> = {
+  left: 'translate(-60vw, 0) rotate(-6deg)',
+  right: 'translate(60vw, 0) rotate(6deg)',
+  up: 'translate(0, -60vh)',
+  down: 'translate(0, 60vh)',
 }
 
+/** The label trails the movement, so it stays in view as the card leaves. */
+const LABEL_POSITION: Record<SwipeDirection, string> = {
+  left: 'right-4 top-1/2 -translate-y-1/2',
+  right: 'left-4 top-1/2 -translate-y-1/2',
+  up: 'bottom-4 left-1/2 -translate-x-1/2',
+  down: 'top-4 left-1/2 -translate-x-1/2',
+}
+
+/**
+ * The picture you drag. While it moves it takes the colour and name of the
+ * destination it is heading for. Letting go past the threshold sorts the clip.
+ */
 export function SwipeCard({
   children,
-  swipeConfig,
-  onSwipe,
-  disabled = false,
+  swipe,
+  gestures,
+  leaving,
 }: SwipeCardProps) {
-  const [displayOffset, setDisplayOffset] = useState<GestureOffset>({
-    x: 0,
-    y: 0,
-  })
-  const [isAnimatingOut, setIsAnimatingOut] = useState(false)
-  const [isShakeAnimating, setIsShakeAnimating] = useState(false)
-  const resetGestureRef = useRef<(() => void) | null>(null)
-
-  const gestures = useOrganizerGestures({
-    threshold: 100,
-    onGestureEnd: (direction, offset) => {
-      if (disabled) {
-        resetGestureRef.current?.()
-        return
-      }
-
-      if (!direction) {
-        setIsShakeAnimating(true)
-        resetGestureRef.current?.()
-        window.setTimeout(() => {
-          setIsShakeAnimating(false)
-        }, 180)
-        return
-      }
-
-      setIsAnimatingOut(true)
-      const exitDistanceX = window.innerWidth * 0.85
-      const exitDistanceY = window.innerHeight * 0.65
-      const outOffset = {
-        x:
-          direction === 'left'
-            ? -exitDistanceX
-            : direction === 'right'
-              ? exitDistanceX
-              : offset.x,
-        y:
-          direction === 'up'
-            ? -exitDistanceY
-            : direction === 'down'
-              ? exitDistanceY
-              : offset.y,
-      }
-
-      setDisplayOffset(outOffset)
-
-      window.setTimeout(async () => {
-        try {
-          await onSwipe(direction)
-        } finally {
-          resetGestureRef.current?.()
-          setDisplayOffset({ x: 0, y: 0 })
-          setIsAnimatingOut(false)
-        }
-      }, 200)
-    },
-  })
-  resetGestureRef.current = gestures.reset
-
-  useEffect(() => {
-    if (isAnimatingOut) return
-    setDisplayOffset(gestures.offset)
-  }, [gestures.offset, isAnimatingOut])
-
-  const cardDistance = Math.hypot(displayOffset.x, displayOffset.y)
-  const cardOpacity = Math.max(0.7, 1 - Math.min(cardDistance / 520, 0.3))
-  const cardRotation = displayOffset.x * 0.035
-
-  const active = gestures.activeDirection
-
-  const badgeBase =
-    'rounded-full border border-white/20 bg-black/60 px-3 py-1 text-[11px] font-medium text-white/90 backdrop-blur-sm transition-all duration-150 select-none pointer-events-none whitespace-nowrap'
+  const { t } = useTranslation()
+  const { offset, isDragging, progress, bind } = gestures
+  const heading = leaving ?? gestures.aim
+  const strength = leaving ? 1 : progress
+  const armed = strength >= 1
 
   return (
-    <div className="relative flex h-full w-full flex-col items-center justify-center gap-2">
-      <div
-        className={cn(badgeBase, active === 'up' ? 'opacity-100 scale-105' : 'opacity-30')}
-      >
-        {actionLabel(swipeConfig.up)}
-      </div>
-
-      <div className="relative flex w-full flex-1 min-h-0 items-center gap-2">
+    <div
+      {...(leaving ? {} : bind)}
+      data-testid="swipe-card"
+      className={cn(
+        'relative size-full touch-none overflow-hidden rounded-lg bg-black shadow-[0_8px_28px_-12px_rgb(0_0_0/0.55)]',
+        !isDragging &&
+          'transition-[transform,opacity] duration-[180ms] ease-out'
+      )}
+      style={{
+        transform: leaving
+          ? EXIT_TRANSFORM[leaving]
+          : `translate(${offset.x}px, ${offset.y}px) rotate(${offset.x * 0.015}deg)`,
+        opacity: leaving ? 0 : 1,
+      }}
+    >
+      {children}
+      {heading && (
         <div
-          className={cn(badgeBase, 'shrink-0', active === 'left' ? 'opacity-100 scale-105' : 'opacity-30')}
+          className="pointer-events-none absolute inset-0"
+          style={{ ...toneStyle(swipe[heading], swipe), opacity: strength }}
         >
-          {actionLabel(swipeConfig.left)}
+          <div className="absolute inset-0 rounded-lg border-4 border-(--tone)" />
+          <span
+            className={cn(
+              'absolute max-w-[80%] truncate rounded-md px-4 py-2 text-lg font-semibold',
+              LABEL_POSITION[heading],
+              armed
+                ? 'bg-(--tone) text-background'
+                : 'bg-background text-(--tone)'
+            )}
+          >
+            {destinationLabel(swipe[heading], t)}
+          </span>
         </div>
-
-        <div
-          className={cn(
-            'relative flex-1 h-full touch-none',
-            isShakeAnimating ? 'sortie-swipe-shake' : ''
-          )}
-          style={{
-            opacity: cardOpacity,
-            transform: `translate3d(${displayOffset.x}px, ${displayOffset.y}px, 0) rotate(${cardRotation}deg)`,
-            transition: gestures.isDragging
-              ? 'none'
-              : 'transform 200ms ease-out, opacity 200ms ease-out',
-          }}
-          {...(disabled ? {} : gestures.bind)}
-        >
-          {children}
-        </div>
-
-        <div
-          className={cn(badgeBase, 'shrink-0', active === 'right' ? 'opacity-100 scale-105' : 'opacity-30')}
-        >
-          {actionLabel(swipeConfig.right)}
-        </div>
-      </div>
-
-      <div
-        className={cn(badgeBase, active === 'down' ? 'opacity-100 scale-105' : 'opacity-30')}
-      >
-        {actionLabel(swipeConfig.down)}
-      </div>
+      )}
     </div>
   )
 }
