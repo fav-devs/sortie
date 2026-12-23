@@ -11,6 +11,25 @@ Centralized keyboard shortcut management using native DOM event listeners.
 | Toggle Left Sidebar  | Cmd+1 | Ctrl+1        | Show/hide left panel  |
 | Toggle Right Sidebar | Cmd+2 | Ctrl+2        | Show/hide right panel |
 
+### Sorting and playback
+
+Handled in `src/hooks/useOrganizerKeyboard.ts`.
+
+| Key           | Action                          |
+| ------------- | ------------------------------- |
+| Arrow keys    | Sort the current clip           |
+| Z, Cmd/Ctrl+Z | Undo the last sort              |
+| Cmd/Ctrl+O    | Open a folder                   |
+| Cmd/Ctrl+.    | Edit swipe actions              |
+| ?             | Show or hide the shortcuts list |
+| Space, K      | Play or pause                   |
+| J / L         | Back / forward 5 seconds        |
+| , / .         | Step one frame back / forward   |
+| 1 to 5        | Playback speed, 0.25x to 2x     |
+| M             | Mute or unmute                  |
+
+**Critical**: arrow keys move files on disk. The hook ignores them while a dialog, menu or select list is open, in text fields, when a key is held down, and with a modifier. Keep these guards when you add keys, and give toolbar buttons `ToolButton` so a mouse click does not take the Space key away from playback.
+
 ## Architecture
 
 All shortcuts are handled in `src/hooks/useMainWindowEventListeners.ts`:

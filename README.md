@@ -55,8 +55,10 @@ Sortie treats your raw footage as a queue. Each clip is presented one-by-one wit
 | **Performance Player**   | Hardware-accelerated video playback with speed control (0.25x - 2.0x). |
 | **Custom Configuration** | Map any swipe direction to any target folder path.                     |
 | **Undo Stack**           | Revert any sorting action instantly with full filesystem restoration.  |
-| **Keyboard Focused**     | Complete control via arrow keys, space, and numpad for power users.    |
-| **I18n Support**         | Fully localized interface (English, French, etc.).                     |
+| **Keyboard Focused**     | Sort, scrub, step frames, change speed and undo without the mouse.     |
+| **Undo Any Clip**        | Put back the last clip or any earlier one from the sorted list.        |
+| **Session Summary**      | See what went where, then review the clips you skipped.                |
+| **I18n Support**         | English, French and Arabic.                                            |
 
 ---
 

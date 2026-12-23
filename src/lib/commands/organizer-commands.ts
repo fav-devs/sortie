@@ -1,14 +1,26 @@
-import { FolderOpen, Keyboard, RotateCcw, Settings2 } from 'lucide-react'
-import { open } from '@tauri-apps/plugin-dialog'
-import { commands } from '@/lib/bindings'
-import type { VideoClip } from '@/lib/tauri-bindings'
-import type { AppCommand } from './types'
+import {
+  FolderOpen,
+  Keyboard,
+  Redo2,
+  RotateCcw,
+  SlidersHorizontal,
+} from 'lucide-react'
+import { pickFolder, undoDecision } from '@/lib/organizer/session'
 import { useOrganizerStore } from '@/store/organizer-store'
 import { useUIStore } from '@/store/ui-store'
-import { toast } from 'sonner'
-import i18next from 'i18next'
+import type { AppCommand } from './types'
 
 export const organizerCommands: AppCommand[] = [
+  {
+    id: 'organizer.openFolder',
+    labelKey: 'commands.organizerOpenFolder.label',
+    descriptionKey: 'commands.organizerOpenFolder.description',
+    icon: FolderOpen,
+    group: 'organizer',
+    shortcut: 'CmdOrCtrl+O',
+    keywords: ['open', 'folder', 'import', 'video'],
+    execute: pickFolder,
+  },
   {
     id: 'organizer.undo',
     labelKey: 'commands.organizerUndo.label',
@@ -17,42 +29,27 @@ export const organizerCommands: AppCommand[] = [
     group: 'organizer',
     shortcut: 'CmdOrCtrl+Z',
     keywords: ['undo', 'revert', 'restore', 'sortie'],
-    execute: async () => {
-      const undoEntry = useOrganizerStore.getState().undo()
-      if (!undoEntry) {
-        toast.info(i18next.t('organizer.undo.empty'))
-        return
-      }
-
-      // Task 6 adds the real Rust undo_action command.
-      interface MaybeUndoAction {
-        undoAction?: (
-          clip: VideoClip,
-          originalPath: string
-        ) => Promise<
-          { status: 'ok'; data: null } | { status: 'error'; error: string }
-        >
-      }
-      const maybeUndoAction = (commands as unknown as MaybeUndoAction)
-        .undoAction
-      if (maybeUndoAction) {
-        const result = await maybeUndoAction(
-          undoEntry.clip,
-          undoEntry.originalPath
-        )
-        if (result.status === 'error') {
-          toast.error(
-            i18next.t('organizer.undo.error', { message: result.error })
-          )
-        }
-      }
-    },
+    isAvailable: () => useOrganizerStore.getState().undoStack.length > 0,
+    execute: () => undoDecision(),
+  },
+  {
+    id: 'organizer.reviewSkipped',
+    labelKey: 'commands.organizerReviewSkipped.label',
+    descriptionKey: 'commands.organizerReviewSkipped.description',
+    icon: Redo2,
+    group: 'organizer',
+    keywords: ['skip', 'review', 'again', 'sortie'],
+    isAvailable: () =>
+      useOrganizerStore
+        .getState()
+        .undoStack.some(entry => entry.action.type === 'Skip'),
+    execute: () => useOrganizerStore.getState().reviewSkipped(),
   },
   {
     id: 'organizer.openSettings',
     labelKey: 'commands.organizerSettings.label',
     descriptionKey: 'commands.organizerSettings.description',
-    icon: Settings2,
+    icon: SlidersHorizontal,
     group: 'organizer',
     shortcut: 'CmdOrCtrl+.',
     keywords: ['organizer', 'settings', 'swipe', 'sortie'],
@@ -70,48 +67,6 @@ export const organizerCommands: AppCommand[] = [
     keywords: ['keyboard', 'shortcuts', 'help', 'sortie'],
     execute: () => {
       useUIStore.getState().toggleOrganizerShortcutsHelp()
-    },
-  },
-  {
-    id: 'organizer.openFolder',
-    labelKey: 'organizer.openFolder',
-    descriptionKey: 'organizer.selectFolder',
-    icon: FolderOpen,
-    group: 'organizer',
-    shortcut: 'CmdOrCtrl+O',
-    keywords: ['open', 'folder', 'import', 'video'],
-    execute: async () => {
-      try {
-        const selected = await open({
-          directory: true,
-          multiple: false,
-          title: i18next.t('organizer.selectFolder'),
-        })
-
-        if (selected && typeof selected === 'string') {
-          // Show loading toast
-          const loadingId = toast.loading(i18next.t('organizer.loading'))
-          const result = await commands.loadVideos(selected)
-
-          if (result.status === 'ok') {
-            if (result.data.length === 0) {
-              toast.info(i18next.t('organizer.noClips'), { id: loadingId })
-            } else {
-              toast.dismiss(loadingId)
-              useOrganizerStore.getState().setSourceDir(selected)
-              useOrganizerStore.getState().setClips(result.data)
-            }
-          } else {
-            toast.error(
-              i18next.t('organizer.loadError', { message: result.error }),
-              { id: loadingId }
-            )
-          }
-        }
-      } catch (error) {
-        console.error('Failed to open dialog:', error)
-        toast.error(i18next.t('toast.error.generic'))
-      }
     },
   },
 ]

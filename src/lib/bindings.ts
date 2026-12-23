@@ -177,7 +177,7 @@ async saveOrganizerConfig(config: OrganizerConfig) : Promise<Result<null, string
 }
 },
 /**
- * Process a clip based on swipe action: move to subfolder or trash.
+ * Process a clip based on swipe action: move to a folder, move to trash, or skip.
  * Returns the new absolute path of the file.
  */
 async processClip(clip: VideoClip, action: SwipeAction) : Promise<Result<string, string>> {
@@ -228,9 +228,13 @@ quick_pane_shortcut: string | null;
 language: string | null }
 export type JsonValue = null | boolean | number | string | JsonValue[] | Partial<{ [key in string]: JsonValue }>
 /**
- * Persistent organizer settings (swipe config + optional options).
+ * Persistent organizer settings (swipe config + recently opened folders).
  */
-export type OrganizerConfig = { swipe: SwipeConfig }
+export type OrganizerConfig = { swipe: SwipeConfig; 
+/**
+ * Source folders opened most recently, newest first.
+ */
+recent_folders?: string[] }
 /**
  * Error types for recovery operations (typed for frontend matching)
  */
@@ -280,7 +284,7 @@ export type SwipeConfig = { up: SwipeAction; down: SwipeAction; left: SwipeActio
  */
 export type VideoClip = { id: string; path: string; filename: string; 
 /**
- * File size in bytes (u32 for TypeScript compatibility; max ~4GB per file).
+ * File size in bytes (f64 for TypeScript compatibility; exact well beyond any video file).
  */
 size: number; 
 /**

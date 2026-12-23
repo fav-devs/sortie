@@ -154,6 +154,23 @@ oklch(0.7 0.15 250)  /* L: 0-1, C: 0-0.4, H: 0-360 */
 | `--destructive`                          | Destructive actions (red) |
 | `--border` / `--input` / `--ring`        | Borders and focus rings   |
 
+### Destination Colours
+
+Each sorting destination has one colour everywhere: dock, swipe card, history, progress bar and summary. `toneStyle()` in `src/lib/organizer/destinations.ts` sets `--tone` on a parent, and children use it:
+
+```tsx
+<li style={toneStyle(action, swipe)}>
+  <span className="bg-(--tone)" />
+  <span className="text-(--tone)">{label}</span>
+</li>
+```
+
+- `--tone-left`, `--tone-right`, `--tone-up`, `--tone-down`: a folder takes the colour of its arrow key
+- `--tone-trash` is always red and `--tone-skip` is always grey
+- `--tone-other`: a folder that is no longer mapped to a key
+
+Surfaces are untinted greys, so they do not change how footage looks. Cobalt (`primary`, `ring`) comes from the app icon.
+
 ## Desktop-Specific Styles
 
 The `@layer base` section includes styles that make the app feel native on desktop.

@@ -1,10 +1,44 @@
-# App User Guide
+# Sortie User Guide
 
 ## Getting Started
 
 Welcome! This guide covers the core features available in the app.
 
+## Sorting Clips
+
+1. Choose a folder, drop one on the window, or pick a recent one. Sortie lists its MP4 and MOV files.
+2. Each clip plays in turn. Press an arrow key, drag the picture, or click a destination below it.
+3. When every clip is sorted, a summary shows what went where. Skipped clips can be reviewed again.
+
+| Direction | Default action                      |
+| --------- | ----------------------------------- |
+| Left      | Move to `B-Roll`                    |
+| Up        | Skip, the file stays where it is    |
+| Down      | Move to `_Trash`, nothing is erased |
+| Right     | Move to `A-Roll`                    |
+
+Change these under **Swipe actions** (Cmd/Ctrl+.). A folder name creates a folder beside your clips. Browse to use a folder anywhere else, including another drive.
+
+- **Same name**: if the destination already has a clip with that name, the new one becomes `clip (2).mov`.
+- **Undo**: press Z for the last clip, or use the undo button beside any clip in the **Sorted** list.
+- **Queue**: click any clip to sort it next.
+
 ## Keyboard Shortcuts
+
+### Sorting and Playback
+
+| Key        | Action                     |
+| ---------- | -------------------------- |
+| Arrow keys | Sort the clip              |
+| Z          | Undo last sort             |
+| Cmd/Ctrl+O | Open a folder              |
+| Cmd/Ctrl+. | Edit swipe actions         |
+| Space or K | Play or pause              |
+| J / L      | Back or forward 5 seconds  |
+| , / .      | Step one frame             |
+| 1 to 5     | Speed, 0.25x to 2x         |
+| M          | Mute or unmute             |
+| ?          | Show or hide the shortcuts |
 
 ### Global Shortcuts
 

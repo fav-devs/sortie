@@ -16,6 +16,15 @@ Object.defineProperty(window, 'matchMedia', {
   })),
 })
 
+// jsdom has no layout, so it lacks these
+vi.stubGlobal(
+  'IntersectionObserver',
+  vi.fn(function () {
+    return { observe: vi.fn(), disconnect: vi.fn() }
+  })
+)
+Element.prototype.scrollIntoView = vi.fn()
+
 // Mock Tauri APIs for tests
 vi.mock('@tauri-apps/api/event', () => ({
   listen: vi.fn().mockResolvedValue(() => {
@@ -43,6 +52,24 @@ vi.mock('@/lib/tauri-bindings', () => ({
     cleanupOldRecoveryFiles: vi
       .fn()
       .mockResolvedValue({ status: 'ok', data: 0 }),
+    loadVideos: vi.fn().mockResolvedValue({ status: 'ok', data: [] }),
+    loadOrganizerConfig: vi.fn().mockResolvedValue({
+      status: 'ok',
+      data: {
+        swipe: {
+          up: { type: 'Skip' },
+          down: { type: 'Delete' },
+          left: { type: 'Move', target: 'B-Roll' },
+          right: { type: 'Move', target: 'A-Roll' },
+        },
+        recent_folders: [],
+      },
+    }),
+    saveOrganizerConfig: vi
+      .fn()
+      .mockResolvedValue({ status: 'ok', data: null }),
+    processClip: vi.fn().mockResolvedValue({ status: 'ok', data: '/sorted' }),
+    undoAction: vi.fn().mockResolvedValue({ status: 'ok', data: null }),
   },
   unwrapResult: vi.fn((result: { status: string; data?: unknown }) => {
     if (result.status === 'ok') return result.data

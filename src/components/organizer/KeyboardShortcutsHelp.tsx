@@ -7,55 +7,78 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Kbd, KbdGroup } from '@/components/ui/kbd'
+import { useIsMacOS } from '@/hooks/use-platform'
+import { useUIStore } from '@/store/ui-store'
 
-interface KeyboardShortcutsHelpProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-}
-
-interface ShortcutRow {
-  keys: string[]
-  descriptionKey: string
-}
-
-const SHORTCUT_ROWS: ShortcutRow[] = [
-  { keys: ['↑', '↓', '←', '→'], descriptionKey: 'organizer.shortcuts.swipe' },
-  { keys: ['Space'], descriptionKey: 'organizer.shortcuts.playPause' },
-  { keys: ['1-5'], descriptionKey: 'organizer.shortcuts.speed' },
-  { keys: ['Z', 'Cmd/Ctrl+Z'], descriptionKey: 'organizer.shortcuts.undo' },
-  { keys: ['?'], descriptionKey: 'organizer.shortcuts.toggleHelp' },
-]
-
-export function KeyboardShortcutsHelp({
-  open,
-  onOpenChange,
-}: KeyboardShortcutsHelpProps) {
+export function KeyboardShortcutsHelp() {
   const { t } = useTranslation()
+  const open = useUIStore(state => state.organizerShortcutsHelpOpen)
+  const setOpen = useUIStore(state => state.setOrganizerShortcutsHelpOpen)
+  const mod = useIsMacOS() ? '⌘' : 'Ctrl'
+
+  const groups = [
+    {
+      title: t('organizer.shortcuts.sorting'),
+      rows: [
+        [['←', '↑', '↓', '→'], t('organizer.shortcuts.swipe')],
+        [['Z'], t('organizer.shortcuts.undo')],
+        [[mod, 'O'], t('organizer.shortcuts.openFolder')],
+        [[mod, '.'], t('organizer.shortcuts.settings')],
+        [[mod, 'K'], t('organizer.shortcuts.palette')],
+        [['?'], t('organizer.shortcuts.toggleHelp')],
+      ],
+    },
+    {
+      title: t('organizer.shortcuts.playback'),
+      rows: [
+        [[t('organizer.keys.space')], t('organizer.shortcuts.playPause')],
+        [['J', 'L'], t('organizer.shortcuts.seek')],
+        [[',', '.'], t('organizer.shortcuts.frame')],
+        [['1', '–', '5'], t('organizer.shortcuts.speed')],
+        [['M'], t('organizer.shortcuts.mute')],
+      ],
+    },
+  ] as { title: string; rows: [string[], string][] }[]
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent data-shortcuts-help className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{t('organizer.shortcuts.title')}</DialogTitle>
           <DialogDescription>
             {t('organizer.shortcuts.description')}
           </DialogDescription>
         </DialogHeader>
-        <div className="space-y-2">
-          {SHORTCUT_ROWS.map(row => (
-            <div
-              key={row.descriptionKey}
-              className="flex items-center justify-between gap-3 rounded-md border bg-muted/20 px-3 py-2"
-            >
-              <KbdGroup>
-                {row.keys.map(key => (
-                  <Kbd key={key}>{key}</Kbd>
+        <div className="grid grid-cols-2 gap-10">
+          {groups.map(group => (
+            <section key={group.title}>
+              <h3 className="mb-2 text-sm font-semibold">{group.title}</h3>
+              <dl className="flex flex-col gap-2.5">
+                {group.rows.map(([keys, description]) => (
+                  <div
+                    key={description}
+                    className="flex items-center justify-between gap-4"
+                  >
+                    <dt className="text-sm text-muted-foreground">
+                      {description}
+                    </dt>
+                    <dd dir="ltr" className="shrink-0">
+                      <KbdGroup>
+                        {keys.map(key =>
+                          key === '–' ? (
+                            <span key={key} className="text-muted-foreground">
+                              –
+                            </span>
+                          ) : (
+                            <Kbd key={key}>{key}</Kbd>
+                          )
+                        )}
+                      </KbdGroup>
+                    </dd>
+                  </div>
                 ))}
-              </KbdGroup>
-              <span className="text-sm text-muted-foreground">
-                {t(row.descriptionKey)}
-              </span>
-            </div>
+              </dl>
+            </section>
           ))}
         </div>
       </DialogContent>

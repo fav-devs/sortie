@@ -13,9 +13,9 @@
   "app": {
     "windows": [
       {
-        "title": "tauri-app",
-        "width": 1000,
-        "height": 700,
+        "title": "Sortie",
+        "width": 1280,
+        "height": 800,
         "minWidth": 1000,
         "minHeight": 700,
         "resizable": true,

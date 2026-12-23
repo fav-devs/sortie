@@ -131,8 +131,8 @@ pub struct VideoClip {
     pub id: String,
     pub path: String,
     pub filename: String,
-    /// File size in bytes (u32 for TypeScript compatibility; max ~4GB per file).
-    pub size: u32,
+    /// File size in bytes (f64 for TypeScript compatibility; exact well beyond any video file).
+    pub size: f64,
     /// Duration in seconds; 0.0 if not probed (MVP).
     pub duration_secs: f64,
     /// Extension / format, e.g. "mp4", "mov".
@@ -175,10 +175,13 @@ impl Default for SwipeConfig {
     }
 }
 
-/// Persistent organizer settings (swipe config + optional options).
+/// Persistent organizer settings (swipe config + recently opened folders).
 #[derive(Debug, Clone, Default, Serialize, Deserialize, Type)]
 pub struct OrganizerConfig {
     pub swipe: SwipeConfig,
+    /// Source folders opened most recently, newest first.
+    #[serde(default)]
+    pub recent_folders: Vec<String>,
 }
 
 /// Session snapshot for resume (optional; used in future save_session/load_session).

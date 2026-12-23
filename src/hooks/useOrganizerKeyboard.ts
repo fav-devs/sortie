@@ -1,113 +1,133 @@
 import { useEffect } from 'react'
-import type { SwipeDirection } from '@/components/organizer/organizer-config'
+import type { SwipeDirection } from '@/lib/organizer/config'
 
 interface UseOrganizerKeyboardOptions {
-  enabled: boolean
   onSwipeDirection: (direction: SwipeDirection) => void
   onTogglePlayPause: () => void
+  onSeekBy: (seconds: number) => void
+  onStepFrame: (step: 1 | -1) => void
+  onToggleMuted: () => void
   onSetPlaybackRate: (rate: number) => void
   onUndo: () => void
+  onOpenFolder: () => void
+  onOpenSettings: () => void
   onToggleShortcutsHelp: () => void
 }
 
-const KEY_TO_SPEED: Record<string, number> = {
-  '1': 0.25,
-  '2': 0.5,
-  '3': 1,
-  '4': 1.5,
-  '5': 2,
+/** Playback speeds in the order of the number keys 1 to 5. */
+export const PLAYBACK_RATES = [0.25, 0.5, 1, 1.5, 2] as const
+
+const SEEK_SECONDS = 5
+
+const ARROWS: Record<string, SwipeDirection> = {
+  ArrowUp: 'up',
+  ArrowDown: 'down',
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
 }
 
-function isEditableTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) {
-    return false
-  }
+const OPEN_LAYER = ['dialog', 'alertdialog', 'menu', 'listbox']
+  .map(role => `[role="${role}"][data-state="open"]`)
+  .join(',')
 
-  return Boolean(
-    target.closest('input, textarea, select, [contenteditable="true"]')
+function isEditableTarget(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    target.closest('input, textarea, select, [contenteditable="true"]') !== null
   )
 }
 
-export function useOrganizerKeyboard({
-  enabled,
-  onSwipeDirection,
-  onTogglePlayPause,
-  onSetPlaybackRate,
-  onUndo,
-  onToggleShortcutsHelp,
-}: UseOrganizerKeyboardOptions) {
+/**
+ * Keyboard control for sorting. Arrow keys move files on disk, so they are
+ * ignored while a dialog or menu is open, while typing, when held down, and
+ * when combined with a modifier.
+ */
+export function useOrganizerKeyboard(options: UseOrganizerKeyboardOptions) {
   useEffect(() => {
-    if (!enabled) {
-      return
-    }
-
     const onKeyDown = (event: KeyboardEvent) => {
-      if (isEditableTarget(event.target)) {
-        return
-      }
+      if (event.defaultPrevented || isEditableTarget(event.target)) return
 
-      const key = event.key
+      const run = (action: () => void) => {
+        event.preventDefault()
+        action()
+      }
+      const { key } = event
       const lowerKey = key.toLowerCase()
-      const hasCommandModifier = event.metaKey || event.ctrlKey
 
-      if (hasCommandModifier && lowerKey === 'z') {
-        event.preventDefault()
-        onUndo()
-        return
-      }
-
-      if (!hasCommandModifier && lowerKey === 'z') {
-        event.preventDefault()
-        onUndo()
-        return
-      }
-
+      const layer = document.querySelector(OPEN_LAYER)
       if (key === '?') {
-        event.preventDefault()
-        onToggleShortcutsHelp()
+        // The help dialog closes with the key that opened it.
+        if (!layer || layer.matches('[data-shortcuts-help]')) {
+          run(options.onToggleShortcutsHelp)
+        }
+        return
+      }
+      if (layer || event.altKey) return
+
+      if (event.metaKey || event.ctrlKey) {
+        if (event.shiftKey || event.repeat) return
+        if (lowerKey === 'z') run(options.onUndo)
+        else if (lowerKey === 'o') run(options.onOpenFolder)
+        else if (key === '.') run(options.onOpenSettings)
         return
       }
 
-      if (key === ' ') {
-        event.preventDefault()
-        onTogglePlayPause()
+      const direction = ARROWS[key]
+      if (direction) {
+        run(() => {
+          if (!event.repeat && !event.shiftKey) {
+            options.onSwipeDirection(direction)
+          }
+        })
         return
       }
 
-      if (KEY_TO_SPEED[key]) {
-        event.preventDefault()
-        onSetPlaybackRate(KEY_TO_SPEED[key])
+      const rate = PLAYBACK_RATES[Number(key) - 1]
+      if (rate) {
+        run(() => options.onSetPlaybackRate(rate))
         return
       }
 
-      switch (key) {
-        case 'ArrowUp':
-          event.preventDefault()
-          onSwipeDirection('up')
+      switch (lowerKey) {
+        case ' ':
+          // A focused button keeps its own Space behaviour.
+          if (
+            event.target instanceof HTMLElement &&
+            event.target.closest('button, a')
+          ) {
+            return
+          }
+          run(() => {
+            if (!event.repeat) options.onTogglePlayPause()
+          })
           break
-        case 'ArrowDown':
-          event.preventDefault()
-          onSwipeDirection('down')
+        case 'k':
+          run(options.onTogglePlayPause)
           break
-        case 'ArrowLeft':
-          event.preventDefault()
-          onSwipeDirection('left')
+        case 'j':
+          run(() => options.onSeekBy(-SEEK_SECONDS))
           break
-        case 'ArrowRight':
-          event.preventDefault()
-          onSwipeDirection('right')
+        case 'l':
+          run(() => options.onSeekBy(SEEK_SECONDS))
+          break
+        case ',':
+          run(() => options.onStepFrame(-1))
+          break
+        case '.':
+          run(() => options.onStepFrame(1))
+          break
+        case 'm':
+          run(options.onToggleMuted)
+          break
+        case 'z':
+          run(() => {
+            if (!event.repeat) options.onUndo()
+          })
           break
       }
     }
 
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
-  }, [
-    enabled,
-    onSetPlaybackRate,
-    onSwipeDirection,
-    onTogglePlayPause,
-    onToggleShortcutsHelp,
-    onUndo,
-  ])
+  }, [options])
 }
