@@ -22,7 +22,7 @@ suggest.ts combines them when a component asks. Nothing moves by itself.
 
 `suggestDestination` uses the first of these that has an answer:
 
-1. **Flaw**: the clip is blurry or filmed by accident → trash, unless the user keeps such clips.
+1. **Flaw**: the clip is blurry → trash, unless the user keeps such clips.
 2. **Learned**: similar clips went to one place. What the user did outweighs what a model thinks.
 3. **Decided**: d1 chose a folder by name and description.
 
@@ -39,7 +39,7 @@ The constants in `insight.ts`, `suggest.ts` and `similar.ts` come from about 15 
 | `SAME_SHOT`           | 0.9   | Two takes of one shot 0.98                                                     |
 | `DECISION_CONFIDENCE` | 0.7   | Bare names like "A-Roll" gave wrong answers up to 0.69, described folders none |
 
-Eye's own `blurry` tag needs its face detector, which takes as long as the rest together, so blur is read from `sharpness`. Its lighting and framing judgements were wrong on real clips and are not shown.
+Eye's own `blurry` tag needs its face detector, which takes as long as the rest together, so blur is read from `sharpness`. Its lighting, framing and accidental-shot judgements are not used: it called good clips accidental with over 0.9 confidence, so no cutoff helps.
 
 ## Rules
 

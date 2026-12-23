@@ -41,19 +41,16 @@ describe('describeClip', () => {
     expect(tags.map(tag => tag.id)).toEqual(['dog', 'beach'])
   })
 
-  it('reports a flaw only when every frame has it', () => {
-    expect(
-      describeClip(file, [
-        frame({ accidental: 0.95 }),
-        frame({ accidental: 0.1 }),
-      ]).flaws
-    ).toEqual([])
-    expect(
-      describeClip(file, [
-        frame({ accidental: 0.95 }),
-        frame({ accidental: 0.85 }),
-      ]).flaws
-    ).toEqual([{ id: 'accidental', confidence: 0.85 }])
+  it('does not trust the model on what was filmed by accident', () => {
+    const insight = describeClip(file, [frame({ accidental: 0.95, dog: 0.9 })])
+    expect(insight.flaws).toEqual([])
+    expect(insight.tags.map(tag => tag.id)).toEqual(['dog'])
+
+    const saved = toRecord({
+      ...insight,
+      flaws: [{ id: 'accidental', confidence: 0.95 }],
+    })
+    expect(toInsight(saved).flaws).toEqual([])
   })
 
   it('calls a clip blurry only when it is soft from start to end', () => {

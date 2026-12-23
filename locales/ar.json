@@ -201,7 +201,6 @@
   "ai.tags": "ما يظهر في هذا المقطع",
   "ai.search": "ابحث بالاسم أو المحتوى",
   "ai.progress": "حُلّل {{done}} من {{total}}",
-  "ai.flaw.accidental": "صُوّر بالخطأ",
   "ai.flaw.blurry": "غير واضح",
   "ai.suggestion.label": "مقترح",
   "ai.suggestion.none": "لا يوجد اقتراح لهذا المقطع. تتحسن الاقتراحات كلما فرزت المزيد.",

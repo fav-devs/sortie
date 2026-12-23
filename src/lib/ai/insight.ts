@@ -7,10 +7,11 @@ import {
 } from './embedding'
 
 /**
- * Problems that make a clip unlikely to be used, worst first. The model also
- * judges light and framing, but was wrong about both on real footage.
+ * The one problem worth pointing out. The model also judges light, framing and
+ * whether a clip was filmed by accident, but called good clips accidental with
+ * over 0.9 confidence. A wrong hint here suggests the trash.
  */
-export const FLAWS = ['accidental', 'blurry'] as const
+const BLURRY = 'blurry'
 
 /** The model's own cutoff for a tag it recommends showing. */
 const LIKELY = 0.5
@@ -26,7 +27,8 @@ const MAX_TAGS = 12
  * true of nearly every clip. They would only push useful tags out.
  */
 const NOT_CONTENT = new Set<string>([
-  ...FLAWS,
+  BLURRY,
+  'accidental',
   'eyes_closed',
   'bad_lighting',
   'bad_framing',
@@ -70,7 +72,12 @@ export function clipKey(clip: Pick<VideoClip, 'filename' | 'size'>): string {
 }
 
 export function toInsight(record: ClipRecord): ClipInsight {
-  return { ...record, vector: decodeEmbedding(record.embedding) }
+  return {
+    ...record,
+    // An earlier version saved flaws that turned out to be unreliable.
+    flaws: record.flaws.filter(flaw => flaw.id === BLURRY),
+    vector: decodeEmbedding(record.embedding),
+  }
 }
 
 export function toRecord({
@@ -109,15 +116,10 @@ export function describeClip(
     .sort((a, b) => b.confidence - a.confidence)
     .slice(0, MAX_TAGS)
 
-  const flaws: ClipTag[] = FLAWS
-    // One soft frame is a camera move. A flawed clip is flawed throughout.
-    .map(id => ({
-      id,
-      confidence: Math.min(
-        ...(id === 'blurry' ? frames.map(blur) : confidence(id))
-      ),
-    }))
-    .filter(flaw => flaw.confidence >= LIKELY)
+  // One soft frame is a camera move. A blurry clip is blurry throughout.
+  const blurry = Math.min(...frames.map(blur))
+  const flaws: ClipTag[] =
+    blurry >= LIKELY ? [{ id: BLURRY, confidence: blurry }] : []
 
   const vector = meanEmbedding(
     frames.flatMap(frame => (frame.embedding ? [frame.embedding] : []))

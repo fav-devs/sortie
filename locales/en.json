@@ -197,7 +197,6 @@
   "ai.tags": "Seen in this clip",
   "ai.search": "Find by name or content",
   "ai.progress": "Looked at {{done}} of {{total}}",
-  "ai.flaw.accidental": "Filmed by accident",
   "ai.flaw.blurry": "Blurry",
   "ai.suggestion.label": "Suggested",
   "ai.suggestion.none": "No suggestion for this clip. Suggestions improve as you sort.",

@@ -198,7 +198,6 @@
   "ai.tags": "Visible dans ce clip",
   "ai.search": "Rechercher par nom ou contenu",
   "ai.progress": "{{done}} clips analysés sur {{total}}",
-  "ai.flaw.accidental": "Filmé par accident",
   "ai.flaw.blurry": "Flou",
   "ai.suggestion.label": "Suggéré",
   "ai.suggestion.none": "Aucune suggestion pour ce clip. Elles s'améliorent au fil du tri.",
