@@ -129,13 +129,12 @@ async function prepareRelease() {
     console.log(`   git add .`)
     console.log(`   git commit -m "chore: release ${tagVersion}"`)
     console.log(`   git tag ${tagVersion}`)
-    console.log(`   git push origin main --tags`)
+    console.log(`   git push origin master --tags`)
 
     console.log('\n🚀 After pushing:')
     console.log('   • GitHub Actions will automatically build the release')
     console.log('   • A draft release will be created on GitHub')
     console.log("   • You'll need to manually publish the draft release")
-    console.log('   • Users will receive auto-update notifications')
 
     // Interactive execution option
     const answer = await askQuestion(
@@ -155,14 +154,14 @@ async function prepareRelease() {
       exec(`git tag ${tagVersion}`)
 
       console.log('📤 Pushing to remote...')
-      exec('git push origin main --tags')
+      exec('git push origin master --tags')
 
       console.log(`\n🎊 Release ${tagVersion} has been published!`)
       console.log(
-        '📱 Check GitHub Actions: https://github.com/YOUR_USERNAME/YOUR_REPO/actions'
+        '📱 Check GitHub Actions: https://github.com/fav-devs/sortie/actions'
       )
       console.log(
-        '📦 Draft release will appear at: https://github.com/YOUR_USERNAME/YOUR_REPO/releases'
+        '📦 Draft release will appear at: https://github.com/fav-devs/sortie/releases'
       )
       console.log(
         '\n⚠️  Remember: You need to manually publish the draft release on GitHub!'

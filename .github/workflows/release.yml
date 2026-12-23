@@ -1,4 +1,4 @@
-name: 'Release Tauri Template App'
+name: 'Release'
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release version (e.g., v1.0.0)'
+        description: 'Release version (e.g., v0.1.0). Must match tauri.conf.json'
         required: true
         type: string
 
@@ -23,11 +23,13 @@ jobs:
       matrix:
         include:
           - platform: 'macos-latest'
-            args: '--bundles app,dmg'
+            # One download for Apple silicon and Intel
+            args: '--target universal-apple-darwin --bundles app,dmg'
+            targets: 'aarch64-apple-darwin,x86_64-apple-darwin'
           - platform: 'windows-latest'
             args: '--bundles msi'
-          - platform: 'ubuntu-22.04'
-            args: '--bundles appimage'
+          # No Linux build: WebKitGTK cannot play video over Tauri's asset
+          # protocol yet (https://github.com/tauri-apps/tauri/issues/3725)
 
     runs-on: ${{ matrix.platform }}
     steps:
@@ -41,43 +43,40 @@ jobs:
 
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.targets }}
 
       - name: Rust cache
         uses: swatinem/rust-cache@v2
         with:
           workspaces: './src-tauri -> target'
 
-      - name: Install Linux dependencies
-        if: matrix.platform == 'ubuntu-22.04'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
-
       - name: Install frontend dependencies
         run: npm ci
 
       - name: Build and release
-        uses: tauri-apps/tauri-action@dev
+        uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
-          tagName: ${{ github.ref_name || inputs.version }}
-          releaseName: 'Tauri Template App ${{ github.ref_name || inputs.version }}'
+          # The version typed in for a manual run, or else the pushed tag
+          tagName: ${{ inputs.version || github.ref_name }}
+          releaseName: 'Sortie ${{ inputs.version || github.ref_name }}'
           releaseBody: |
-            ## Tauri Template App ${{ github.ref_name || inputs.version }}
+            Sort a folder of video clips with the arrow keys, a swipe or a click.
 
-            ### Installation Instructions
-            - **macOS**: Download the `.dmg` file and drag to Applications folder
-            - **Windows**: Download the `.msi` file and run the installer
-            - **Linux**: Download the `.AppImage` file, make it executable (`chmod +x`), and run
+            ### Install
+            These builds are not signed with a developer certificate, so your system warns you the first time.
 
-            ### Auto-Updates
-            Existing users will receive automatic update notifications.
+            - **macOS** (Apple silicon and Intel): open the `.dmg` and drag Sortie to Applications. If macOS blocks it, go to System Settings > Privacy & Security and choose Open Anyway.
+            - **Windows**: run the `.msi`. If SmartScreen appears, choose More info, then Run anyway.
 
-            **Full Changelog**: https://github.com/${{ github.repository }}/commits/${{ github.ref_name || inputs.version }}
+            Sortie does not update itself yet. Check this page for new versions.
+
+            [User guide](https://github.com/${{ github.repository }}/blob/${{ inputs.version || github.ref_name }}/docs/userguide/userguide.md)
           releaseDraft: true
           prerelease: false
-          includeUpdaterJson: true
+          # Turn on with createUpdaterArtifacts once there is an updater key.
+          # See docs/developer/releases.md
+          uploadUpdaterJson: false
           args: ${{ matrix.args }}

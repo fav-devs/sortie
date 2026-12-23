@@ -1,5 +1,5 @@
 {
-  "app.name": "Tauri Template",
+  "app.name": "Sortie",
   "menu.about": "À propos de {{appName}}",
   "menu.checkForUpdates": "Vérifier les mises à jour...",
   "menu.preferences": "Préférences...",

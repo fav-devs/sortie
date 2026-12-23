@@ -1,8 +1,8 @@
 [package]
-name = "tauri-app"
+name = "sortie"
 version = "0.1.0"
-description = "A Tauri App"
-authors = ["you"]
+description = "Sort video clips into folders with a swipe"
+authors = ["fav-devs"]
 edition = "2021"
 rust-version = "1.82"
 
