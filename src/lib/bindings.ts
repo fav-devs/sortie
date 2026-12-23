@@ -198,6 +198,51 @@ async undoAction(currentPath: string, originalPath: string) : Promise<Result<nul
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
+},
+/**
+ * Load every saved clip record, oldest first.
+ */
+async loadClipLibrary() : Promise<Result<ClipRecord[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("load_clip_library") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Replace the saved clip records. Only the newest are kept.
+ */
+async saveClipLibrary(records: ClipRecord[]) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("save_clip_library", { records }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Check that a suitable model is running and return its name.
+ */
+async checkDecisionModel(serverUrl: string) : Promise<Result<string, DecisionError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("check_decision_model", { serverUrl }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Ask which folder a clip belongs in. `frames` are JPEG data URLs. Returns the
+ * probability of each option. What is missing from 1 means "none of these".
+ */
+async chooseFolder(serverUrl: string, frames: string[], options: DecisionOption[]) : Promise<Result<number[], DecisionError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("choose_folder", { serverUrl, frames, options }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
 }
 }
 
@@ -211,6 +256,18 @@ async undoAction(currentPath: string, originalPath: string) : Promise<Result<nul
 
 /** user-defined types **/
 
+/**
+ * Clip analysis and suggestions. Off until the user turns it on.
+ */
+export type AiSettings = { enabled: boolean; 
+/**
+ * Also ask a decision model that the user runs on this computer.
+ */
+decisions: boolean; server_url: string; 
+/**
+ * What belongs in each folder, by destination key, e.g. "Move:A-Roll".
+ */
+descriptions: Partial<{ [key in string]: string }> }
 /**
  * Application preferences that persist to disk.
  * Only contains settings that should be saved between sessions.
@@ -226,6 +283,63 @@ quick_pane_shortcut: string | null;
  * If None, uses system locale detection
  */
 language: string | null }
+/**
+ * What the vision model saw in a clip, and where the user sent it.
+ * Records with a destination are the examples that suggestions learn from.
+ */
+export type ClipRecord = { 
+/**
+ * File name and size, so a clip is recognised after it has moved.
+ */
+key: string; 
+/**
+ * Model version. Records from another version are analysed again.
+ */
+model: string; tags: ClipTag[]; 
+/**
+ * Problems present in every sampled frame, e.g. "blurry".
+ */
+flaws: ClipTag[]; 
+/**
+ * How good a take it is compared with others, 0 to 1.
+ */
+quality: number; 
+/**
+ * Base64 of one signed byte per dimension.
+ */
+embedding: string; 
+/**
+ * Destination key, e.g. "Move:A-Roll". None until the clip is sorted.
+ */
+destination: string | null }
+/**
+ * One thing seen in a clip, e.g. "beach", with a confidence from 0 to 1.
+ */
+export type ClipTag = { id: string; confidence: number }
+/**
+ * Why the decision model gave no answer (typed for frontend matching).
+ */
+export type DecisionError = 
+/**
+ * Not an http address on this computer. Frames are never sent elsewhere.
+ */
+{ type: "NotLocal" } | 
+/**
+ * Nothing is listening at the address.
+ */
+{ type: "Unreachable" } | 
+/**
+ * The server runs a model that cannot answer questions about pictures.
+ */
+{ type: "WrongModel" } | 
+/**
+ * The server answered with an error or something unexpected.
+ */
+{ type: "Failed"; message: string }
+/**
+ * A folder the decision model can choose.
+ */
+export type DecisionOption = { name: string; description: string | null }
 export type JsonValue = null | boolean | number | string | JsonValue[] | Partial<{ [key in string]: JsonValue }>
 /**
  * Persistent organizer settings (swipe config + recently opened folders).
@@ -234,7 +348,7 @@ export type OrganizerConfig = { swipe: SwipeConfig;
 /**
  * Source folders opened most recently, newest first.
  */
-recent_folders?: string[] }
+recent_folders?: string[]; ai?: AiSettings }
 /**
  * Error types for recovery operations (typed for frontend matching)
  */

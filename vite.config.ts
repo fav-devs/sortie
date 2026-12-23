@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path, { resolve } from 'path'
 import packageJson from './package.json'
+import { eyeAssets } from './scripts/vite-eye-assets'
 
 const host = process.env.TAURI_DEV_HOST
 
@@ -18,6 +19,7 @@ export default defineConfig(async () => ({
       },
     }),
     tailwindcss(),
+    eyeAssets(),
   ],
   resolve: {
     alias: {

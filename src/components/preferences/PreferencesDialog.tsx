@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Settings, Palette } from 'lucide-react'
+import { Settings, Palette, ScanEye } from 'lucide-react'
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -28,8 +28,9 @@ import {
 import { useUIStore } from '@/store/ui-store'
 import { GeneralPane } from './panes/GeneralPane'
 import { AppearancePane } from './panes/AppearancePane'
+import { SuggestionsPane } from './panes/SuggestionsPane'
 
-type PreferencePane = 'general' | 'appearance'
+type PreferencePane = 'general' | 'appearance' | 'suggestions'
 
 const navigationItems = [
   {
@@ -41,6 +42,11 @@ const navigationItems = [
     id: 'appearance' as const,
     labelKey: 'preferences.appearance',
     icon: Palette,
+  },
+  {
+    id: 'suggestions' as const,
+    labelKey: 'preferences.suggestions',
+    icon: ScanEye,
   },
 ] as const
 
@@ -114,6 +120,7 @@ export function PreferencesDialog() {
             <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4 pt-0 max-h-[calc(600px-4rem)]">
               {activePane === 'general' && <GeneralPane />}
               {activePane === 'appearance' && <AppearancePane />}
+              {activePane === 'suggestions' && <SuggestionsPane />}
             </div>
           </main>
         </SidebarProvider>

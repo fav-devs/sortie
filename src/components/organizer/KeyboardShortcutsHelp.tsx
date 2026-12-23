@@ -21,6 +21,7 @@ export function KeyboardShortcutsHelp() {
       title: t('organizer.shortcuts.sorting'),
       rows: [
         [['←', '↑', '↓', '→'], t('organizer.shortcuts.swipe')],
+        [['Enter'], t('organizer.shortcuts.accept')],
         [['Z'], t('organizer.shortcuts.undo')],
         [[mod, 'O'], t('organizer.shortcuts.openFolder')],
         [[mod, '.'], t('organizer.shortcuts.settings')],

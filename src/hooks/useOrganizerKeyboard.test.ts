@@ -4,6 +4,7 @@ import { useOrganizerKeyboard } from './useOrganizerKeyboard'
 
 const handlers = {
   onSwipeDirection: vi.fn(),
+  onAcceptSuggestion: vi.fn(),
   onTogglePlayPause: vi.fn(),
   onSeekBy: vi.fn(),
   onStepFrame: vi.fn(),
@@ -31,6 +32,13 @@ describe('useOrganizerKeyboard', () => {
     press('ArrowLeft')
     press('ArrowDown')
     expect(handlers.onSwipeDirection.mock.calls).toEqual([['left'], ['down']])
+  })
+
+  it('accepts a suggestion with Enter, except on a focused button', () => {
+    press('Enter')
+    document.body.innerHTML = '<button>x</button>'
+    press('Enter', {}, document.querySelector('button') ?? undefined)
+    expect(handlers.onAcceptSuggestion).toHaveBeenCalledTimes(1)
   })
 
   it.each(['dialog', 'listbox', 'menu'])(

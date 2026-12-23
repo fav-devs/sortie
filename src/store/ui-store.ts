@@ -8,6 +8,7 @@ interface UIState {
   preferencesOpen: boolean
   organizerSettingsOpen: boolean
   organizerShortcutsHelpOpen: boolean
+  batchSortOpen: boolean
   lastQuickPaneEntry: string | null
 
   toggleLeftSidebar: () => void
@@ -22,6 +23,7 @@ interface UIState {
   setOrganizerSettingsOpen: (open: boolean) => void
   toggleOrganizerShortcutsHelp: () => void
   setOrganizerShortcutsHelpOpen: (open: boolean) => void
+  setBatchSortOpen: (open: boolean) => void
   setLastQuickPaneEntry: (text: string) => void
 }
 
@@ -34,7 +36,11 @@ export const useUIStore = create<UIState>()(
       preferencesOpen: false,
       organizerSettingsOpen: false,
       organizerShortcutsHelpOpen: false,
+      batchSortOpen: false,
       lastQuickPaneEntry: null,
+
+      setBatchSortOpen: open =>
+        set({ batchSortOpen: open }, undefined, 'setBatchSortOpen'),
 
       toggleLeftSidebar: () =>
         set(

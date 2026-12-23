@@ -1,4 +1,8 @@
-import type { OrganizerConfig, SwipeConfig } from '@/lib/tauri-bindings'
+import type {
+  AiSettings,
+  OrganizerConfig,
+  SwipeConfig,
+} from '@/lib/tauri-bindings'
 
 export type SwipeDirection = keyof SwipeConfig
 
@@ -10,6 +14,13 @@ export const SWIPE_DIRECTIONS: SwipeDirection[] = [
   'right',
 ]
 
+export const DEFAULT_AI_SETTINGS: AiSettings = {
+  enabled: false,
+  decisions: false,
+  server_url: 'http://127.0.0.1:8080',
+  descriptions: {},
+}
+
 export const DEFAULT_ORGANIZER_CONFIG: OrganizerConfig = {
   swipe: {
     up: { type: 'Skip' },
@@ -18,4 +29,5 @@ export const DEFAULT_ORGANIZER_CONFIG: OrganizerConfig = {
     right: { type: 'Move', target: 'A-Roll' },
   },
   recent_folders: [],
+  ai: DEFAULT_AI_SETTINGS,
 }

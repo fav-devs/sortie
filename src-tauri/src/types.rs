@@ -3,6 +3,7 @@
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use specta::Type;
+use std::collections::HashMap;
 use std::sync::LazyLock;
 
 /// Default shortcut for the quick pane
@@ -182,6 +183,81 @@ pub struct OrganizerConfig {
     /// Source folders opened most recently, newest first.
     #[serde(default)]
     pub recent_folders: Vec<String>,
+    #[serde(default)]
+    pub ai: AiSettings,
+}
+
+/// Where llama-server listens unless told otherwise.
+pub const DEFAULT_DECISION_SERVER: &str = "http://127.0.0.1:8080";
+
+/// Clip analysis and suggestions. Off until the user turns it on.
+#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+#[serde(default)]
+pub struct AiSettings {
+    pub enabled: bool,
+    /// Also ask a decision model that the user runs on this computer.
+    pub decisions: bool,
+    pub server_url: String,
+    /// What belongs in each folder, by destination key, e.g. "Move:A-Roll".
+    pub descriptions: HashMap<String, String>,
+}
+
+impl Default for AiSettings {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            decisions: false,
+            server_url: DEFAULT_DECISION_SERVER.to_string(),
+            descriptions: HashMap::new(),
+        }
+    }
+}
+
+/// A folder the decision model can choose.
+#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+pub struct DecisionOption {
+    pub name: String,
+    pub description: Option<String>,
+}
+
+/// Why the decision model gave no answer (typed for frontend matching).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
+#[serde(tag = "type")]
+pub enum DecisionError {
+    /// Not an http address on this computer. Frames are never sent elsewhere.
+    NotLocal,
+    /// Nothing is listening at the address.
+    Unreachable,
+    /// The server runs a model that cannot answer questions about pictures.
+    WrongModel,
+    /// The server answered with an error or something unexpected.
+    Failed { message: String },
+}
+
+/// One thing seen in a clip, e.g. "beach", with a confidence from 0 to 1.
+#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+pub struct ClipTag {
+    pub id: String,
+    pub confidence: f64,
+}
+
+/// What the vision model saw in a clip, and where the user sent it.
+/// Records with a destination are the examples that suggestions learn from.
+#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+pub struct ClipRecord {
+    /// File name and size, so a clip is recognised after it has moved.
+    pub key: String,
+    /// Model version. Records from another version are analysed again.
+    pub model: String,
+    pub tags: Vec<ClipTag>,
+    /// Problems present in every sampled frame, e.g. "blurry".
+    pub flaws: Vec<ClipTag>,
+    /// How good a take it is compared with others, 0 to 1.
+    pub quality: f64,
+    /// Base64 of one signed byte per dimension.
+    pub embedding: String,
+    /// Destination key, e.g. "Move:A-Roll". None until the clip is sorted.
+    pub destination: Option<String>,
 }
 
 /// Session snapshot for resume (optional; used in future save_session/load_session).

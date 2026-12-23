@@ -34,6 +34,8 @@ tauri-plugin-os = "2"
 tauri-plugin-global-shortcut = "2"
 log = "0.4"
 regex = "1"
+# Talks to a model server on this computer only, so there is no TLS.
+reqwest = { version = "0.12", default-features = false, features = ["json"] }
 
 # Type-safe Tauri command bindings
 specta = { version = "=2.0.0-rc.22", features = ["derive", "serde_json"] }

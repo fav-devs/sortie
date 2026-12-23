@@ -26,9 +26,9 @@ import {
   type SwipeDirection,
 } from '@/lib/organizer/config'
 import { saveSwipeConfig } from '@/lib/organizer/config-query'
-import { toneStyle } from '@/lib/organizer/destinations'
+import { destinationKey, toneStyle } from '@/lib/organizer/destinations'
 import type { SwipeAction, SwipeConfig } from '@/lib/tauri-bindings'
-import { useOrganizerConfig } from '@/services/organizer-config'
+import { useAiSettings, useOrganizerConfig } from '@/services/organizer-config'
 import { useUIStore } from '@/store/ui-store'
 import { DirectionKey } from './DirectionKey'
 import { ToolButton } from './ToolButton'
@@ -62,7 +62,18 @@ export function OrganizerSettings() {
 function SwipeForm({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation()
   const { swipe: saved } = useOrganizerConfig()
+  const { enabled, decisions, descriptions } = useAiSettings()
   const [draft, setDraft] = useState<SwipeConfig>(saved)
+  // Kept per direction while editing, so renaming a folder keeps its text.
+  const [notes, setNotes] = useState(
+    () =>
+      Object.fromEntries(
+        SWIPE_DIRECTIONS.map(d => [
+          d,
+          descriptions[destinationKey(saved[d])] ?? '',
+        ])
+      ) as Record<SwipeDirection, string>
+  )
   const [isSaving, setIsSaving] = useState(false)
   const isIncomplete = SWIPE_DIRECTIONS.some(d => isMissingFolder(draft[d]))
 
@@ -93,7 +104,14 @@ function SwipeForm({ onDone }: { onDone: () => void }) {
     event.preventDefault()
     setIsSaving(true)
     try {
-      await saveSwipeConfig(draft)
+      const written = SWIPE_DIRECTIONS.filter(d => draft[d].type === 'Move')
+        .map(d => [destinationKey(draft[d]), notes[d].trim()] as const)
+        // Two directions can share a folder. An empty field must not win.
+        .sort((a, b) => a[1].length - b[1].length)
+      await saveSwipeConfig(draft, {
+        ...descriptions,
+        ...Object.fromEntries(written),
+      })
       toast.success(t('organizer.settings.saved'))
       onDone()
     } catch (error) {
@@ -135,7 +153,7 @@ function SwipeForm({ onDone }: { onDone: () => void }) {
                 </SelectContent>
               </Select>
               {action.type === 'Move' ? (
-                <div className="flex min-w-0 flex-1 items-center gap-1">
+                <div className="grid min-w-0 flex-1 grid-cols-[1fr_auto] items-center gap-1">
                   <Input
                     dir="ltr"
                     value={action.target}
@@ -158,6 +176,20 @@ function SwipeForm({ onDone }: { onDone: () => void }) {
                   >
                     <FolderOpen />
                   </ToolButton>
+                  {enabled && decisions && (
+                    <Input
+                      value={notes[direction]}
+                      aria-label={t('ai.decisions.descriptionFor', {
+                        direction: name,
+                      })}
+                      placeholder={t('ai.decisions.descriptionPlaceholder')}
+                      maxLength={200}
+                      onChange={event => {
+                        const { value } = event.target
+                        setNotes(prev => ({ ...prev, [direction]: value }))
+                      }}
+                    />
+                  )}
                 </div>
               ) : (
                 <p className="flex-1 text-xs text-muted-foreground">

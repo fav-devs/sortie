@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { CornerDownLeft } from 'lucide-react'
 import { SWIPE_DIRECTIONS, type SwipeDirection } from '@/lib/organizer/config'
 import {
   destinationKey,
@@ -15,6 +16,8 @@ interface DestinationDockProps {
   swipe: SwipeConfig
   /** Direction being swiped or carried out right now. */
   active: SwipeDirection | null
+  /** Direction the app would pick for this clip. Enter accepts it. */
+  suggested: SwipeDirection | null
   onSort: (direction: SwipeDirection) => void
 }
 
@@ -22,6 +25,7 @@ interface DestinationDockProps {
 export function DestinationDock({
   swipe,
   active,
+  suggested,
   onSort,
 }: DestinationDockProps) {
   const { t } = useTranslation()
@@ -37,6 +41,7 @@ export function DestinationDock({
           tallies.find(tally => tally.key === destinationKey(action))?.count ??
           0
         const isActive = active === direction
+        const isSuggested = suggested === direction && !active
         return (
           <button
             key={direction}
@@ -47,18 +52,27 @@ export function DestinationDock({
             style={toneStyle(action, swipe)}
             className={cn(
               'flex h-14 min-w-0 items-center gap-2.5 rounded-lg border bg-card px-3 text-start transition-colors duration-150 hover:border-(--tone)/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:bg-(--tone)/12',
-              isActive && 'border-(--tone) bg-(--tone)/12'
+              isActive && 'border-(--tone) bg-(--tone)/12',
+              isSuggested && 'border-(--tone)/70 ring-1 ring-(--tone)/70'
             )}
           >
             <DirectionKey direction={direction} active={isActive} />
-            <span className="min-w-0">
+            <span className="min-w-0 flex-1">
               <span className="block truncate text-sm leading-tight font-semibold">
                 {label}
               </span>
               <span className="block truncate text-xs text-muted-foreground tabular-nums">
-                {t('organizer.clipCount', { count })}
+                {isSuggested
+                  ? t('ai.suggestion.label')
+                  : t('organizer.clipCount', { count })}
               </span>
             </span>
+            {isSuggested && (
+              <CornerDownLeft
+                aria-hidden
+                className="size-4 shrink-0 text-(--tone)"
+              />
+            )}
           </button>
         )
       })}

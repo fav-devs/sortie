@@ -23,6 +23,11 @@
 
 export { commands, type Result } from './bindings'
 export type {
+  AiSettings,
+  ClipRecord,
+  ClipTag,
+  DecisionError,
+  DecisionOption,
   AppPreferences,
   JsonValue,
   OrganizerConfig,

@@ -1,4 +1,6 @@
 import { useRef } from 'react'
+import { useClipAnalysis } from '@/hooks/useClipAnalysis'
+import { useSuggestion } from '@/hooks/useClipInsight'
 import { useOrganizerGestures } from '@/hooks/useOrganizerGestures'
 import { useOrganizerKeyboard } from '@/hooks/useOrganizerKeyboard'
 import type { SwipeDirection } from '@/lib/organizer/config'
@@ -10,6 +12,7 @@ import {
 import { useOrganizerConfig } from '@/services/organizer-config'
 import { useOrganizerStore } from '@/store/organizer-store'
 import { useUIStore } from '@/store/ui-store'
+import { BatchSort } from './BatchSort'
 import { ClipPreload } from './ClipPreload'
 import { ClipStage, type ClipPlayer } from './ClipStage'
 import { DestinationDock } from './DestinationDock'
@@ -25,6 +28,9 @@ export function OrganizerView() {
   const hasSorted = useOrganizerStore(state => state.undoStack.length > 0)
   const leaving = useOrganizerStore(state => state.leaving)
 
+  const suggestion = useSuggestion(clip)
+  useClipAnalysis()
+
   const sort = (direction: SwipeDirection) => void sortCurrentClip(direction)
 
   const gestures = useOrganizerGestures({
@@ -34,6 +40,9 @@ export function OrganizerView() {
 
   useOrganizerKeyboard({
     onSwipeDirection: sort,
+    onAcceptSuggestion: () => {
+      if (suggestion) sort(suggestion.direction)
+    },
     onTogglePlayPause: () => playerRef.current?.toggle(),
     onSeekBy: seconds => playerRef.current?.seekBy(seconds),
     onStepFrame: step => playerRef.current?.stepFrame(step),
@@ -62,6 +71,7 @@ export function OrganizerView() {
             <DestinationDock
               swipe={swipe}
               active={leaving ?? gestures.aim}
+              suggested={suggestion?.direction ?? null}
               onSort={sort}
             />
           </div>
@@ -73,6 +83,7 @@ export function OrganizerView() {
         <StartScreen />
       )}
       <OrganizerSettings />
+      <BatchSort />
       <KeyboardShortcutsHelp />
     </>
   )

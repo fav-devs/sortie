@@ -58,6 +58,9 @@ Sortie treats your raw footage as a queue. Each clip is presented one-by-one wit
 | **Keyboard Focused**     | Sort, scrub, step frames, change speed and undo without the mouse.     |
 | **Undo Any Clip**        | Put back the last clip or any earlier one from the sorted list.        |
 | **Session Summary**      | See what went where, then review the clips you skipped.                |
+| **Clip Analysis**        | Sees what is in each clip, flags blurry ones and groups similar takes. |
+| **Suggestions**          | Learns where you send clips. Press Enter to accept, or sort in bulk.   |
+| **Search by Content**    | Find "beach" or "dog" in the queue, not just file names.               |
 | **I18n Support**         | English, French and Arabic.                                            |
 
 ---
@@ -78,6 +81,11 @@ Sortie treats your raw footage as a queue. Each clip is presented one-by-one wit
 - **shadcn/ui** - Highly accessible, unstyled components.
 - **Lucide React** - High-quality icon set.
 - **i18next** - Localization and internationalization framework.
+
+**On-device AI (optional)**
+
+- **[Eye](https://desertant.com/models/eye/)** by Desert Ant Labs - Tags, sharpness and similarity, inside the app.
+- **[d1-2B](https://huggingface.co/LiquidAI/d1-2B)** by Liquid AI - Picks a folder from its description, through llama.cpp.
 
 **Development Patterns**
 
@@ -148,9 +156,10 @@ npm run rust:bindings
 
 ## Privacy & Security
 
-Sortie is **offline-first**. Your media does not leaves your device.
+Sortie is **offline-first**. Your media does not leave your device.
 
-- **No Tracking**: Zero telemetry or analytics.
+- **No Tracking**: Sortie collects no telemetry or analytics.
+- **Local AI**: Suggestions are off until you turn them on. The Eye model then downloads once and contacts Desert Ant Labs to check its licence. No pictures or file names are sent.
 - **No Cloud Required**: Works entirely with local folders.
 - **Secure Commands**: All filesystem operations are gated through Tauri's scoped IPC.
 

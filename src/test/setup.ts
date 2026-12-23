@@ -63,6 +63,12 @@ vi.mock('@/lib/tauri-bindings', () => ({
           right: { type: 'Move', target: 'A-Roll' },
         },
         recent_folders: [],
+        ai: {
+          enabled: false,
+          decisions: false,
+          server_url: 'http://127.0.0.1:8080',
+          descriptions: {},
+        },
       },
     }),
     saveOrganizerConfig: vi
@@ -70,6 +76,12 @@ vi.mock('@/lib/tauri-bindings', () => ({
       .mockResolvedValue({ status: 'ok', data: null }),
     processClip: vi.fn().mockResolvedValue({ status: 'ok', data: '/sorted' }),
     undoAction: vi.fn().mockResolvedValue({ status: 'ok', data: null }),
+    loadClipLibrary: vi.fn().mockResolvedValue({ status: 'ok', data: [] }),
+    saveClipLibrary: vi.fn().mockResolvedValue({ status: 'ok', data: null }),
+    checkDecisionModel: vi
+      .fn()
+      .mockResolvedValue({ status: 'ok', data: 'd1-test' }),
+    chooseFolder: vi.fn().mockResolvedValue({ status: 'ok', data: [1, 0] }),
   },
   unwrapResult: vi.fn((result: { status: string; data?: unknown }) => {
     if (result.status === 'ok') return result.data

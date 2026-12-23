@@ -1,11 +1,13 @@
 import {
   FolderOpen,
+  ListChecks,
   Keyboard,
   Redo2,
   RotateCcw,
   SlidersHorizontal,
 } from 'lucide-react'
 import { pickFolder, undoDecision } from '@/lib/organizer/session'
+import { useAiStore } from '@/store/ai-store'
 import { useOrganizerStore } from '@/store/organizer-store'
 import { useUIStore } from '@/store/ui-store'
 import type { AppCommand } from './types'
@@ -44,6 +46,18 @@ export const organizerCommands: AppCommand[] = [
         .getState()
         .undoStack.some(entry => entry.action.type === 'Skip'),
     execute: () => useOrganizerStore.getState().reviewSkipped(),
+  },
+  {
+    id: 'organizer.batchSort',
+    labelKey: 'commands.organizerBatchSort.label',
+    descriptionKey: 'commands.organizerBatchSort.description',
+    icon: ListChecks,
+    group: 'organizer',
+    keywords: ['ai', 'suggest', 'batch', 'automatic', 'sortie'],
+    isAvailable: () =>
+      useAiStore.getState().status === 'ready' &&
+      useOrganizerStore.getState().clips.length > 0,
+    execute: () => useUIStore.getState().setBatchSortOpen(true),
   },
   {
     id: 'organizer.openSettings',

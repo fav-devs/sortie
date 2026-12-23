@@ -1,7 +1,11 @@
 import { queryOptions } from '@tanstack/react-query'
 import { queryClient } from '@/lib/query-client'
-import { commands, type OrganizerConfig } from '@/lib/tauri-bindings'
-import { DEFAULT_ORGANIZER_CONFIG } from './config'
+import {
+  commands,
+  type AiSettings,
+  type OrganizerConfig,
+} from '@/lib/tauri-bindings'
+import { DEFAULT_AI_SETTINGS, DEFAULT_ORGANIZER_CONFIG } from './config'
 
 export const organizerConfigQuery = queryOptions({
   queryKey: ['organizer-config'],
@@ -29,10 +33,28 @@ async function saveOrganizerConfig(next: OrganizerConfig): Promise<void> {
   queryClient.setQueryData(organizerConfigQuery.queryKey, next)
 }
 
+/** Save where each direction leads and what belongs in each folder. */
 export async function saveSwipeConfig(
-  swipe: OrganizerConfig['swipe']
+  swipe: OrganizerConfig['swipe'],
+  descriptions: AiSettings['descriptions']
 ): Promise<void> {
-  await saveOrganizerConfig({ ...getOrganizerConfig(), swipe })
+  const config = getOrganizerConfig()
+  await saveOrganizerConfig({
+    ...config,
+    swipe,
+    ai: { ...DEFAULT_AI_SETTINGS, ...config.ai, descriptions },
+  })
+}
+
+/** Change analysis settings. Throws if the saved config cannot be read. */
+export async function saveAiSettings(
+  changes: Partial<AiSettings>
+): Promise<void> {
+  const config = await queryClient.ensureQueryData(organizerConfigQuery)
+  await saveOrganizerConfig({
+    ...config,
+    ai: { ...DEFAULT_AI_SETTINGS, ...config.ai, ...changes },
+  })
 }
 
 const MAX_RECENT_FOLDERS = 5

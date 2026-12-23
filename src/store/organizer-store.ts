@@ -42,7 +42,12 @@ interface OrganizerState {
   setLeaving: (direction: SwipeDirection | null) => void
   setMedia: (media: ClipMedia) => void
   selectClip: (index: number) => void
-  applyDecision: (action: SwipeAction, currentPath: string) => UndoEntry | null
+  /** Take a sorted clip out of the queue: the current one, or `clipId`. */
+  applyDecision: (
+    action: SwipeAction,
+    currentPath: string,
+    clipId?: string
+  ) => UndoEntry | null
   undo: (index?: number) => UndoEntry | null
   reviewSkipped: () => void
   setPlaybackRate: (rate: number) => void
@@ -99,9 +104,12 @@ export const useOrganizerStore = create<OrganizerState>()(
           'selectClip'
         ),
 
-      applyDecision: (action, currentPath) => {
+      applyDecision: (action, currentPath, clipId) => {
         const { clips, currentIndex } = get()
-        const clip = clips[currentIndex]
+        const index = clipId
+          ? clips.findIndex(c => c.id === clipId)
+          : currentIndex
+        const clip = clips[index]
         if (!clip) return null
 
         const entry: UndoEntry = {
@@ -109,16 +117,19 @@ export const useOrganizerStore = create<OrganizerState>()(
           action,
           originalPath: clip.path,
           currentPath,
-          removedIndex: currentIndex,
+          removedIndex: index,
         }
 
         set(
           prev => {
-            const nextClips = spliced(prev.clips, currentIndex, 1)
+            const nextClips = spliced(prev.clips, index, 1)
+            // The clip on stage stays there when an earlier one is removed.
+            const nextIndex =
+              index < currentIndex ? currentIndex - 1 : currentIndex
             return {
               clips: nextClips,
               // After the last clip in the list, go back to any earlier ones.
-              currentIndex: currentIndex < nextClips.length ? currentIndex : 0,
+              currentIndex: nextIndex < nextClips.length ? nextIndex : 0,
               processedCount: prev.processedCount + 1,
               undoStack: [...prev.undoStack, entry],
               leaving: null,

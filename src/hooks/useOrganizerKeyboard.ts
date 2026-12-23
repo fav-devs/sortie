@@ -3,6 +3,7 @@ import type { SwipeDirection } from '@/lib/organizer/config'
 
 interface UseOrganizerKeyboardOptions {
   onSwipeDirection: (direction: SwipeDirection) => void
+  onAcceptSuggestion: () => void
   onTogglePlayPause: () => void
   onSeekBy: (seconds: number) => void
   onStepFrame: (step: 1 | -1) => void
@@ -35,6 +36,11 @@ function isEditableTarget(target: EventTarget | null): boolean {
     target instanceof HTMLElement &&
     target.closest('input, textarea, select, [contenteditable="true"]') !== null
   )
+}
+
+/** A focused button keeps its own Space and Enter behaviour. */
+function isButton(target: EventTarget | null): boolean {
+  return target instanceof HTMLElement && target.closest('button, a') !== null
 }
 
 /**
@@ -89,14 +95,14 @@ export function useOrganizerKeyboard(options: UseOrganizerKeyboardOptions) {
       }
 
       switch (lowerKey) {
+        case 'enter':
+          if (isButton(event.target)) return
+          run(() => {
+            if (!event.repeat && !event.shiftKey) options.onAcceptSuggestion()
+          })
+          break
         case ' ':
-          // A focused button keeps its own Space behaviour.
-          if (
-            event.target instanceof HTMLElement &&
-            event.target.closest('button, a')
-          ) {
-            return
-          }
+          if (isButton(event.target)) return
           run(() => {
             if (!event.repeat) options.onTogglePlayPause()
           })

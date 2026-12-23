@@ -8,6 +8,7 @@ import { organizerConfigQuery } from './config-query'
 import {
   openFolder,
   pickFolder,
+  sortClips,
   sortCurrentClip,
   undoDecision,
 } from './session'
@@ -140,5 +141,28 @@ describe('organizer session', () => {
 
     expect(queue()).toEqual(['d'])
     expect(commands.saveOrganizerConfig).not.toHaveBeenCalled()
+  })
+
+  it('sorts a batch, keeping the clip on stage and any that fail', async () => {
+    useOrganizerStore.getState().selectClip(1)
+    vi.mocked(commands.processClip)
+      .mockResolvedValueOnce({ status: 'ok', data: '/card/A-Roll/a.mp4' })
+      .mockResolvedValueOnce({ status: 'error', error: 'disk full' })
+    const onProgress = vi.fn()
+    await sortClips(
+      [
+        { clip: clip('a'), direction: 'right' },
+        { clip: clip('c'), direction: 'left' },
+      ],
+      onProgress
+    )
+
+    const state = useOrganizerStore.getState()
+    expect(queue()).toEqual(['b', 'c'])
+    expect(state.clips[state.currentIndex]?.id).toBe('b')
+    expect(state.undoStack.map(e => e.currentPath)).toEqual([
+      '/card/A-Roll/a.mp4',
+    ])
+    expect(onProgress).toHaveBeenLastCalledWith(2)
   })
 })
